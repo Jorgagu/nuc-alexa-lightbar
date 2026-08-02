@@ -101,7 +101,7 @@ Restart Claude Code so the new hooks load. Then:
 | :----------------------------------- | :----------------- | :------------------------------ |
 | working / thinking                   | `UserPromptSubmit` | rainbow (looping)               |
 | needs your input (permission / idle) | `Notification`     | solid red                       |
-| turn finished                        | `Stop`             | fireworks flash, then off       |
+| turn finished                        | `Stop`             | aurora flash, then off          |
 | a tool errored                       | `PostToolUse`      | warning blink, then back to state |
 
 The `PostToolUse` hook only reacts when a tool actually fails (it checks the tool
