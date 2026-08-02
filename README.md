@@ -127,23 +127,26 @@ otherwise fight over it ("last write wins"). The hook handles this with
 So the bar returns to blue+green only when every session is idle, and red always
 wins so an attention request is never hidden by another session's activity.
 Markers from crashed sessions are pruned after 2 hours. State lives in
-`$XDG_RUNTIME_DIR/claude-lightbar` (or `/tmp/claude-lightbar`).
+`/tmp/claude-lightbar` (a fixed path so the boot/resume service can read it too).
 
 Tweak the effects to taste by editing `claude-lightbar-hook.sh` (the `IDLE`
 variable at the top sets the resting state).
 
-## Default state at boot / resume
+## Boot / resume: keep the state across suspend
 
-Set the bar to a known state at boot and after suspend (defaults to `bluegreen`,
-the Alexa idle look):
+The light bar resets on suspend, and its state would otherwise be lost on resume.
+This service re-applies the **aggregate** Claude state on boot and after resume,
+so a session that was working (rainbow) or waiting (red) when the machine slept is
+restored, not clobbered. If nothing is running it falls back to the idle look:
 
 ```bash
 sed "s#%h#$HOME#" systemd/nuc-lightbar.service | sudo tee /etc/systemd/system/nuc-lightbar.service
 sudo systemctl enable --now nuc-lightbar.service
 ```
 
-Edit the `ExecStart` effect (`bluegreen` by default) to whatever you want
-(`red`, `rainbow`, `off`, ...).
+It runs `claude-lightbar-hook.sh restore` (which reads the shared state and applies
+red / rainbow / idle accordingly). `lightbar.py` retries for a few seconds so a
+slow USB re-enumeration on resume does not drop the update.
 
 ## How it works
 

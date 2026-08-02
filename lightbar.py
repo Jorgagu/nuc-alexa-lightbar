@@ -44,8 +44,14 @@ def _send(dev, data):
     dev.ctrl_transfer(0x21, 0x09, 0x0200, IFACE, b)
 
 
-def _open():
-    dev = usb.core.find(idVendor=VID, idProduct=PID)
+def _open(retries=8, delay=0.5):
+    import time
+    dev = None
+    for _ in range(retries):  # USB may take a moment to re-enumerate on resume
+        dev = usb.core.find(idVendor=VID, idProduct=PID)
+        if dev is not None:
+            break
+        time.sleep(delay)
     if dev is None:
         sys.exit(f"lightbar: ITE 8291 ({VID:04x}:{PID:04x}) not found")
     for cfg in dev:

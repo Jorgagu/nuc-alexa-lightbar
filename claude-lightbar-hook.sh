@@ -18,8 +18,11 @@ set -u
 IDLE="bluegreen"
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
-STATE="${XDG_RUNTIME_DIR:-/tmp}/claude-lightbar"
+# Shared, fixed path so the user hooks AND the root boot/resume service agree on
+# state (XDG_RUNTIME_DIR is per-user and invisible to a root service).
+STATE="/tmp/claude-lightbar"
 mkdir -p "$STATE" 2>/dev/null || true
+chmod 0777 "$STATE" 2>/dev/null || true
 
 json="$(cat 2>/dev/null || true)"
 sid="$(printf '%s' "$json" | sed -n 's/.*"session_id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')"
