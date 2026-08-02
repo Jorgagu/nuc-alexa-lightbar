@@ -29,6 +29,7 @@ IFACE = 1
 EFFECTS = {
     "off": None,
     "red": 0x07, "static-red": 0x07,   # solid red, stays on
+    "warning": 0x0D,                    # blinking alert
     "breathing": 0x02, "wave": 0x03, "random": 0x04, "rainbow": 0x05,
     "ripple": 0x06, "marquee": 0x09, "raindrop": 0x0A, "aurora": 0x0E,
     "fireworks": 0x11,

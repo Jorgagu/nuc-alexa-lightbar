@@ -69,7 +69,7 @@ built-in effects work, each with its own baked colours.
 Turn the light bar into a live indicator of what Claude Code is doing.
 
 `claude-lightbar-hook.sh` maps Claude states to light-bar effects. Wire it into
-`~/.claude/settings.json` by adding these three hooks (adjust the path to where you
+`~/.claude/settings.json` by adding these hooks (adjust the path to where you
 cloned the repo):
 
 ```json
@@ -86,6 +86,10 @@ cloned the repo):
     "Stop": [
       { "hooks": [ { "type": "command",
         "command": "bash ~/nuc-alexa-lightbar/claude-lightbar-hook.sh done" } ] }
+    ],
+    "PostToolUse": [
+      { "hooks": [ { "type": "command",
+        "command": "bash ~/nuc-alexa-lightbar/claude-lightbar-hook.sh check" } ] }
     ]
   }
 }
@@ -93,11 +97,17 @@ cloned the repo):
 
 Restart Claude Code so the new hooks load. Then:
 
-| Claude state                         | Hook               | Light bar          |
-| :----------------------------------- | :----------------- | :----------------- |
-| working / thinking                   | `UserPromptSubmit` | rainbow (looping)  |
-| needs your input (permission / idle) | `Notification`     | solid red          |
-| turn finished                        | `Stop`             | off                |
+| Claude state                         | Hook               | Light bar                       |
+| :----------------------------------- | :----------------- | :------------------------------ |
+| working / thinking                   | `UserPromptSubmit` | rainbow (looping)               |
+| needs your input (permission / idle) | `Notification`     | solid red                       |
+| turn finished                        | `Stop`             | fireworks flash, then off       |
+| a tool errored                       | `PostToolUse`      | warning blink, then back to state |
+
+The `PostToolUse` hook only reacts when a tool actually fails (it checks the tool
+result on stdin for `is_error`); on success it just keeps the working state, no
+light write. `done` fires the finished-cue flash only when the last active
+session ends (so it does not interrupt another session that is still working).
 
 ### Multiple Claude sessions at once
 
