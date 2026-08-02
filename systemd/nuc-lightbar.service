@@ -1,0 +1,13 @@
+[Unit]
+Description=Set NUC M15 light bar to a known state at boot and after resume
+After=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target multi-user.target
+
+[Service]
+Type=oneshot
+# Default state when Claude Code is not driving it. Change "off" to any effect
+# name (red, rainbow, ...) if you want the bar lit by default.
+# Adjust the path if you cloned the repo elsewhere.
+ExecStart=/usr/bin/python3 %h/nuc-alexa-lightbar/lightbar.py off
+
+[Install]
+WantedBy=multi-user.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target

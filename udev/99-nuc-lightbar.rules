@@ -1,0 +1,3 @@
+# Give the logged-in user access to the NUC M15 "Alexa" light bar (ITE 8291 USB)
+# so it can be driven without sudo (required for the Claude Code hooks).
+SUBSYSTEM=="usb", ATTR{idVendor}=="048d", ATTR{idProduct}=="6009", MODE="0660", TAG+="uaccess"
