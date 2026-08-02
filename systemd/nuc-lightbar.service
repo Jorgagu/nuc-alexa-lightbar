@@ -5,9 +5,9 @@ After=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate
 [Service]
 Type=oneshot
 # Default state when Claude Code is not driving it. Change "off" to any effect
-# name (red, rainbow, ...) if you want the bar lit by default.
+# name (red, rainbow, off, ...) to change the boot/resume default.
 # Adjust the path if you cloned the repo elsewhere.
-ExecStart=/usr/bin/python3 %h/nuc-alexa-lightbar/lightbar.py off
+ExecStart=/usr/bin/python3 %h/nuc-alexa-lightbar/lightbar.py bluegreen
 
 [Install]
 WantedBy=multi-user.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target

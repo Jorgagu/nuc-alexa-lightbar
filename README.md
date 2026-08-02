@@ -54,6 +54,8 @@ built-in effects work, each with its own baked colours.
 | Effect      | Byte | Notes                                   |
 | :---------- | :--- | :-------------------------------------- |
 | `red`       | 0x07 | solid static red, stays on              |
+| `bluegreen` | 0x02 | Alexa idle look (soft blue+green), alias `idle` |
+| `warning`   | 0x0d | blinking alert                          |
 | `breathing` | 0x02 | firmware default colours                |
 | `wave`      | 0x03 |                                         |
 | `random`    | 0x04 |                                         |
@@ -101,8 +103,9 @@ Restart Claude Code so the new hooks load. Then:
 | :----------------------------------- | :----------------- | :------------------------------ |
 | working / thinking                   | `UserPromptSubmit` | rainbow (looping)               |
 | needs your input (permission / idle) | `Notification`     | solid red                       |
-| turn finished                        | `Stop`             | aurora flash, then off          |
+| turn finished                        | `Stop`             | aurora flash, then blue+green   |
 | a tool errored                       | `PostToolUse`      | warning blink, then back to state |
+| nothing running (idle)               | -                  | blue+green (Alexa idle look)    |
 
 The `PostToolUse` hook only reacts when a tool actually fails (it checks the tool
 result on stdin for `is_error`); on success it just keeps the working state, no
@@ -119,26 +122,28 @@ otherwise fight over it ("last write wins"). The hook handles this with
 
 - any session needs attention -> **red**
 - else any session is working -> **rainbow**
-- else -> **off**
+- else -> **blue+green** (the idle look; set `IDLE=off` in the hook for a dark rest)
 
-So the bar only goes dark when every session is idle, and red always wins so an
-attention request is never hidden by another session's activity. Markers from
-crashed sessions are pruned after 2 hours. State lives in
+So the bar returns to blue+green only when every session is idle, and red always
+wins so an attention request is never hidden by another session's activity.
+Markers from crashed sessions are pruned after 2 hours. State lives in
 `$XDG_RUNTIME_DIR/claude-lightbar` (or `/tmp/claude-lightbar`).
 
-Tweak the effects to taste by editing `claude-lightbar-hook.sh`.
+Tweak the effects to taste by editing `claude-lightbar-hook.sh` (the `IDLE`
+variable at the top sets the resting state).
 
-## Optional: default state at boot / resume
+## Default state at boot / resume
 
-Set the bar to a known state at boot and after suspend (otherwise it may show the
-Alexa firmware default when idle):
+Set the bar to a known state at boot and after suspend (defaults to `bluegreen`,
+the Alexa idle look):
 
 ```bash
 sed "s#%h#$HOME#" systemd/nuc-lightbar.service | sudo tee /etc/systemd/system/nuc-lightbar.service
 sudo systemctl enable --now nuc-lightbar.service
 ```
 
-Edit the `ExecStart` effect (`off` by default) to whatever you want.
+Edit the `ExecStart` effect (`bluegreen` by default) to whatever you want
+(`red`, `rainbow`, `off`, ...).
 
 ## How it works
 

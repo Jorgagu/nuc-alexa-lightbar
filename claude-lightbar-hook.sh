@@ -8,10 +8,14 @@
 # Concurrent Claude sessions share one bar, so we reference-count: each session
 # drops a marker keyed by its session_id (from the hook JSON on stdin), and the
 # bar shows the aggregate state:
-#   any session attention -> red ; else any working -> rainbow ; else -> off.
+#   any session attention -> red ; else any working -> rainbow ; else -> IDLE.
 # Momentary cues on top of that: an aurora flash when the last session finishes
 # (turn done), and a warning blink when a tool errors.
 set -u
+
+# Effect shown when no session is active (idle / resting state). "bluegreen" is
+# the Alexa idle look; set to "off" if you want the bar dark at rest.
+IDLE="bluegreen"
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 STATE="${XDG_RUNTIME_DIR:-/tmp}/claude-lightbar"
@@ -44,14 +48,14 @@ esac
 
 if compgen -G "$STATE/*.attention" > /dev/null 2>&1; then eff=red
 elif compgen -G "$STATE/*.working" > /dev/null 2>&1; then eff=rainbow
-else eff=off; fi
+else eff="$IDLE"; fi
 
 apply() { python3 "$DIR/lightbar.py" "$1" >/dev/null 2>&1; }
 
 if [ "$action" = error ]; then
   ( apply warning; sleep 2; apply "$eff" ) &          # blink, then back to state
-elif [ "$action" = done ] && [ "$eff" = off ]; then
-  ( apply aurora; sleep 1; apply off ) &           # finished cue, then off
+elif [ "$action" = done ] && [ "$eff" = "$IDLE" ]; then
+  ( apply aurora; sleep 1; apply "$IDLE" ) &          # finished cue, then idle
 else
   apply "$eff" &
 fi
