@@ -57,7 +57,7 @@ apply() { python3 "$DIR/lightbar.py" "$1" >/dev/null 2>&1; }
 
 if [ "$action" = error ]; then
   ( apply warning; sleep 2; apply "$eff" ) &          # blink, then back to state
-elif [ "$action" = done ] && [ "$eff" = "$IDLE" ]; then
+elif [ "$action" = "done" ] && [ "$eff" = "$IDLE" ]; then
   ( apply aurora; sleep 1; apply "$IDLE" ) &          # finished cue, then idle
 else
   apply "$eff" &
