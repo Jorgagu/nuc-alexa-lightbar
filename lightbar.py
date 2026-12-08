@@ -19,6 +19,7 @@ Usage:
   lightbar.py --list
 """
 import sys
+
 import usb.core
 import usb.util
 
